@@ -72,7 +72,7 @@ const modelSchema = z
   .string()
   .min(1)
   .optional()
-  .describe("Optional Snap model id override (default: subq-snap-1.1).");
+  .describe("Optional Snap model id override (default: subq-snap-1.2).");
 
 /** One typed question for `snap_decide`, validated per question type. */
 const questionSchema = z
@@ -446,7 +446,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
         "List the model IDs available to the configured SubQ API key " +
         "(GET /v1/models, OpenAI-compatible shape). Use a returned id " +
         "with the endpoint that supports that model; the Decisions tools " +
-        "in this server need a decision model such as subq-snap-1.1.",
+        "in this server need a decision model such as subq-snap-1.2.",
       inputSchema: {},
     },
     async () => {

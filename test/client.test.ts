@@ -34,7 +34,7 @@ function fakeFetch(responder: (call: CapturedCall) => Response | Promise<Respons
 }
 
 const sampleAnswers = {
-  model: "subq-snap-1.1",
+  model: "subq-snap-1.2",
   answers: {
     escalate: { type: "noul", noul: 0.92 },
     queue: {
@@ -94,7 +94,7 @@ describe("SnapClient.decide", () => {
     expect(call?.headers.Authorization).toBe("Bearer test-key-123");
     expect(call?.headers["Content-Type"]).toBe("application/json");
     expect(call?.body).toEqual({
-      model: "subq-snap-1.1",
+      model: "subq-snap-1.2",
       state: "Patient with asthma reports a sore throat and fever since yesterday.",
       questions: {
         escalate: {
@@ -138,7 +138,7 @@ describe("SnapClient.decide", () => {
     const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
 
     await client.decide({
-      model: "subq-snap-1.1",
+      model: "subq-snap-1.2",
       state: { ticket_id: 42, channel: "email" },
       questions: {
         spam: { type: "noul", instructions: "Is this spam?" },
@@ -146,7 +146,7 @@ describe("SnapClient.decide", () => {
     });
 
     expect(calls[0]?.body).toEqual({
-      model: "subq-snap-1.1",
+      model: "subq-snap-1.2",
       state: { ticket_id: 42, channel: "email" },
       questions: { spam: { type: "noul", instructions: "Is this spam?" } },
     });
@@ -235,7 +235,7 @@ describe("SnapClient.listModels", () => {
       object: "list",
       data: [
         { id: "subq-preview", name: "SubQ Preview", object: "model", created: 0, owned_by: "subquadratic" },
-        { id: "subq-snap-1.1", name: "SubQ Snap 1.1", object: "model", created: 0, owned_by: "subquadratic" },
+        { id: "subq-snap-1.2", name: "SubQ Snap 1.2", object: "model", created: 0, owned_by: "subquadratic" },
       ],
     };
     const { impl, calls } = fakeFetch(() => jsonResponse(200, payload));
@@ -252,7 +252,7 @@ describe("SnapClient.listModels", () => {
     expect(calls[0]?.method).toBe("GET");
     expect(calls[0]?.headers.Authorization).toBe("Bearer k");
     expect(result.data).toHaveLength(2);
-    expect(result.data[1]).toMatchObject({ id: "subq-snap-1.1" });
+    expect(result.data[1]).toMatchObject({ id: "subq-snap-1.2" });
   });
 });
 
@@ -359,7 +359,7 @@ describe("loadConfig", () => {
   it("applies documented defaults when nothing is set", () => {
     const config = loadConfig({});
     expect(config.baseUrl).toBe("https://api.subq.ai");
-    expect(config.model).toBe("subq-snap-1.1");
+    expect(config.model).toBe("subq-snap-1.2");
     expect(config.apiKey).toBeUndefined();
   });
 
@@ -367,10 +367,10 @@ describe("loadConfig", () => {
     const config = loadConfig({
       SUBQ_API_KEY: "  abc  ",
       SUBQ_BASE_URL: "https://staging.example.test/",
-      SUBQ_SNAP_MODEL: "subq-snap-1.1",
+      SUBQ_SNAP_MODEL: "subq-snap-1.2",
     });
     expect(config.apiKey).toBe("abc");
     expect(config.baseUrl).toBe("https://staging.example.test");
-    expect(config.model).toBe("subq-snap-1.1");
+    expect(config.model).toBe("subq-snap-1.2");
   });
 });

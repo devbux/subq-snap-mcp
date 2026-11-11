@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-11
+
+- Default Snap model is now `subq-snap-1.2`. SubQ deprecated
+  `subq-snap-1.1` on 2026-11-11 and retires it on 2026-11-25, so the
+  server's default (and the `SUBQ_SNAP_MODEL` default, the tool
+  descriptions, and the examples) now point at 1.2. Anyone who pinned
+  `subq-snap-1.1` explicitly should move to `subq-snap-1.2` (or the
+  `subq-snap-latest` alias) before the retirement date. No tool, schema,
+  or behaviour changes: the Decisions API contract — endpoints, question
+  types, limits, pricing ($0.04/1M input, output free), and error codes —
+  is unchanged in the 1.2 docs.
+- Corrected the README's image-token note: each image costs 66 to about
+  1,600 input tokens by resolution (previously stated as roughly 64–256),
+  per the live Decisions API documentation.
+
 ## [0.1.2] - 2026-10-25
 
 - Updated `zod` to 4.x (major dependency upgrade, adopted deliberately

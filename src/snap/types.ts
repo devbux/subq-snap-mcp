@@ -76,7 +76,7 @@ export interface SnapImage {
 
 /** Body sent to `POST /v1/systemone`. */
 export interface SnapDecideRequest {
-  /** Model id; defaults to the client's configured model (`subq-snap-1.1`). */
+  /** Model id; defaults to the client's configured model (`subq-snap-1.2`). */
   model?: string;
   state: SnapState;
   /** 1-128 questions; names up to 100 characters. */

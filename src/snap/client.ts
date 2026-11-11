@@ -35,7 +35,7 @@ export interface SnapClientOptions {
 }
 
 const DEFAULT_BASE_URL = "https://api.subq.ai";
-const DEFAULT_MODEL = "subq-snap-1.1";
+const DEFAULT_MODEL = "subq-snap-1.2";
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 /** The Decisions API's documented image limits. */

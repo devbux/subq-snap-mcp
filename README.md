@@ -10,8 +10,8 @@ npx -y @devbux/subq-snap-mcp
 
 ## What is Snap?
 
-Snap is SubQ's **decision model** (currently `subq-snap-1.1`, public
-preview). It never generates prose. Instead, you give it:
+Snap is SubQ's **decision model** (currently `subq-snap-1.2`). It never
+generates prose. Instead, you give it:
 
 - a **`state`** — a situation described as text or structured JSON,
 - up to **4 images** to evaluate alongside the state, and
@@ -141,7 +141,7 @@ config and replace the placeholder key.
 | --- | --- | --- |
 | `SUBQ_API_KEY` | _(unset)_ | Bearer API key for the SubQ API. Required for tool calls; the server still starts without it. |
 | `SUBQ_BASE_URL` | `https://api.subq.ai` | Base URL of the SubQ API. |
-| `SUBQ_SNAP_MODEL` | `subq-snap-1.1` | Snap model id to request. Can be overridden per call with the tools' optional `model` argument. Use `snap_list_models` to see what your key can access. |
+| `SUBQ_SNAP_MODEL` | `subq-snap-1.2` | Snap model id to request. Can be overridden per call with the tools' optional `model` argument. Use `snap_list_models` to see what your key can access. |
 
 ## Tools
 
@@ -216,9 +216,10 @@ Limits from the SubQ docs:
   the request with `422`. This server checks the count, the base64 shape,
   and the decoded sizes before sending, so those mistakes come back as
   clear local errors.
-- Each image uses roughly 64–256 image tokens (not the base64 text),
-  counted toward the model's **384K-token** context window together with
-  the request text.
+- Each image uses 66 to about 1,600 input tokens (not the base64 text),
+  set by resolution rather than file size. Downscale anything above
+  about 1.6 megapixels to cut the cost. Image tokens are counted toward
+  the model's **384K-token** context window together with the request text.
 - Video is not supported; sample up to 4 frames and send them as images.
 - Note: SubQ stores decisions together with their images, under SubQ's
   data-retention policy.
@@ -267,7 +268,7 @@ its wear:
 
 ```json
 {
-  "model": "subq-snap-1.1",
+  "model": "subq-snap-1.2",
   "answers": {
     "shows_keyboard": { "type": "noul", "noul": 0.98 },
     "layout": {

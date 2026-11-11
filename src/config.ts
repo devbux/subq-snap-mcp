@@ -5,7 +5,7 @@
  *   the server must be able to start (and list its tools) without a key;
  *   tools return a clear error naming this variable when it is missing.
  * - `SUBQ_BASE_URL`   — API base URL (default `https://api.subq.ai`).
- * - `SUBQ_SNAP_MODEL` — Snap model id to request (default `subq-snap-1.1`).
+ * - `SUBQ_SNAP_MODEL` — Snap model id to request (default `subq-snap-1.2`).
  */
 
 export interface SubqConfig {
@@ -18,7 +18,7 @@ export interface SubqConfig {
 }
 
 export const DEFAULT_BASE_URL = "https://api.subq.ai";
-export const DEFAULT_MODEL = "subq-snap-1.1";
+export const DEFAULT_MODEL = "subq-snap-1.2";
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): SubqConfig {
   const apiKey = env.SUBQ_API_KEY?.trim();
