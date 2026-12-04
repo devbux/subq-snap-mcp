@@ -61,9 +61,9 @@ const imagesSchema = z
         }),
     }),
   )
-  .max(4, "at most 4 images per request")
+  .max(16, "at most 16 images per request")
   .describe(
-    "Up to 4 images for this request. PNG, JPEG, or WebP, base64-encoded " +
+    "Up to 16 images for this request. PNG, JPEG, or WebP, base64-encoded " +
       "with no data: prefix; at most 4 MiB decoded each, 8 MiB in total. " +
       "Every question in the request sees every image.",
   );
@@ -72,7 +72,7 @@ const modelSchema = z
   .string()
   .min(1)
   .optional()
-  .describe("Optional Snap model id override (default: subq-snap-1.2).");
+  .describe("Optional Snap model id override (default: subq-snap-1.3).");
 
 /** One typed question for `snap_decide`, validated per question type. */
 const questionSchema = z
@@ -106,10 +106,10 @@ const questionSchema = z
         return;
       }
       const count = Object.keys(criteria).length;
-      if (count < 2 || count > 255) {
+      if (count < 2 || count > 10000) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `choice questions require 2-255 options, got ${count}`,
+          message: `choice questions require 2-10000 options, got ${count}`,
           path: ["criteria"],
         });
       }
@@ -220,7 +220,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
 
   const server = new McpServer({
     name: "subq-snap-mcp",
-    version: "0.1.0",
+    version: "0.3.0",
   });
 
   server.registerTool(
@@ -231,7 +231,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
         "Ask SubQ's Snap decision model one or more typed questions " +
         "(choice, score and/or noul) about a state in a single call. " +
         "Returns typed answers with probabilities. The state may be text " +
-        "or structured JSON, and up to 4 images may accompany it; every " +
+         "or structured JSON, and up to 16 images may accompany it; every " +
         "question sees the state and every image.",
       inputSchema: {
         state: stateSchema.describe(
@@ -241,10 +241,10 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
           .record(z.string(), questionSchema)
           .superRefine((questions, ctx) => {
             const names = Object.keys(questions);
-            if (names.length < 1 || names.length > 128) {
+            if (names.length < 1 || names.length > 256) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: `a request needs 1-128 questions, got ${names.length}`,
+                message: `a request needs 1-256 questions, got ${names.length}`,
               });
             }
             for (const name of names) {
@@ -259,10 +259,10 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
           })
           .describe(
             "Map of question name (up to 100 characters) to typed " +
-              "question; 1-128 questions. Each question has a type " +
+               "question; 1-256 questions. Each question has a type " +
               "(choice | score | noul), instructions, and criteria: " +
               "choice = object of option label -> description (string, " +
-              "structured object/array, or null; 2-255 options); " +
+               "structured object/array, or null; 2-10000 options); " +
               "score = array of 2-10 ordered level descriptions; " +
               "noul = optional object of true/false descriptions. " +
               "Instructions may be text or structured JSON.",
@@ -296,7 +296,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
       title: "Snap: choice question",
       description:
         "Ask SubQ's Snap decision model a single Choice question: pick " +
-        "one of 2-255 labelled options for a state. Returns the chosen " +
+        "one of 2-10000 labelled options for a state. Returns the chosen " +
         "option, a confidence value, and a probability for every option, " +
         'under the question name "answer".',
       inputSchema: {
@@ -311,12 +311,12 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
           .refine(
             (options) => {
               const count = Object.keys(options).length;
-              return count >= 2 && count <= 255;
+              return count >= 2 && count <= 10000;
             },
-            { message: "choice questions require 2-255 options" },
+            { message: "choice questions require 2-10000 options" },
           )
           .describe(
-            "Object mapping each option label to a description (string, structured object/array, or null; 2-255 options).",
+            "Object mapping each option label to a description (string, structured object/array, or null; 2-10000 options).",
           ),
         images: imagesSchema.optional(),
         model: modelSchema,
@@ -446,7 +446,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
         "List the model IDs available to the configured SubQ API key " +
         "(GET /v1/models, OpenAI-compatible shape). Use a returned id " +
         "with the endpoint that supports that model; the Decisions tools " +
-        "in this server need a decision model such as subq-snap-1.2.",
+        "in this server need a decision model such as subq-snap-1.3.",
       inputSchema: {},
     },
     async () => {

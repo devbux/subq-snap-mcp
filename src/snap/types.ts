@@ -65,7 +65,7 @@ export type SnapQuestion = ChoiceQuestion | ScoreQuestion | NoulQuestion;
 
 /**
  * One image sent alongside the state. Every question in the request sees
- * every image. PNG, JPEG, or WebP; at most 4 images per request, 4 MiB
+ * every image. PNG, JPEG, or WebP; at most 16 images per request, 4 MiB
  * decoded per image and 8 MiB decoded in total.
  */
 export interface SnapImage {
@@ -76,12 +76,12 @@ export interface SnapImage {
 
 /** Body sent to `POST /v1/systemone`. */
 export interface SnapDecideRequest {
-  /** Model id; defaults to the client's configured model (`subq-snap-1.2`). */
+  /** Model id; defaults to the client's configured model (`subq-snap-1.3`). */
   model?: string;
   state: SnapState;
-  /** 1-128 questions; names up to 100 characters. */
+  /** 1-256 questions; names up to 100 characters. */
   questions: Record<string, SnapQuestion>;
-  /** Up to 4 images, evaluated alongside the state. */
+  /** Up to 16 images, evaluated alongside the state. */
   images?: SnapImage[];
 }
 

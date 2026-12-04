@@ -5,10 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-04
+
+- Default Snap model is now `subq-snap-1.3`. SubQ released Snap 1.3 on
+  2026-12-04 and retired `subq-snap-1.2` the same day (requests to 1.2,
+  1.1, and `subq-snap-preview` are now routed to 1.3), so the server's
+  default (and the `SUBQ_SNAP_MODEL` default, the tool descriptions, and
+  the examples) now point at 1.3. Anyone who pinned `subq-snap-1.2`
+  explicitly should move to `subq-snap-1.3` (or the `subq-snap-latest`
+  alias). Per SubQ, 1.3 is more accurate, better calibrated, and faster
+  than 1.2, and thresholds should be retested as decisions and
+  probabilities may differ.
+- Raised the request limits to match the 1.3 docs: up to **16 images**
+  (was 4), **256 questions** (was 128), and **10,000 options** per choice
+  question (was 255). Per-image (4 MiB), total-image (8 MiB), body
+  (13 MiB), and context-window (384K tokens) limits are unchanged, as
+  are the question types, the score levels (2–10), and the error codes.
+- Image input now bills at $0.08 per 1M tokens (twice the text input
+  rate); text input stays at $0.04 per 1M tokens and output is free.
+  The README pricing note now says so.
+- Also corrected the 0.2.0 entry below: `subq-snap-1.1` actually retired
+  on 2026-11-11, not 2026-11-25 as that entry stated.
+- The MCP server now reports version 0.3.0 (the `McpServer` version
+  string was still 0.1.0).
+
 ## [0.2.0] - 2026-11-11
 
 - Default Snap model is now `subq-snap-1.2`. SubQ deprecated
-  `subq-snap-1.1` on 2026-11-11 and retires it on 2026-11-25, so the
+  `subq-snap-1.1` on 2026-11-11 and retired it on 2026-11-11 (the
+  2026-11-25 date in this entry as first published was wrong), so the
   server's default (and the `SUBQ_SNAP_MODEL` default, the tool
   descriptions, and the examples) now point at 1.2. Anyone who pinned
   `subq-snap-1.1` explicitly should move to `subq-snap-1.2` (or the

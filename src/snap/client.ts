@@ -35,11 +35,11 @@ export interface SnapClientOptions {
 }
 
 const DEFAULT_BASE_URL = "https://api.subq.ai";
-const DEFAULT_MODEL = "subq-snap-1.2";
+const DEFAULT_MODEL = "subq-snap-1.3";
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 /** The Decisions API's documented image limits. */
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 16;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MiB decoded, per image
 const MAX_TOTAL_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MiB decoded, in total
 
@@ -216,7 +216,7 @@ export class SnapClient {
 
 /**
  * The API rejects invalid images with 422. Fail fast with a clearer
- * message instead: at most 4 images, plain single-line base64 with no
+ * message instead: at most 16 images, plain single-line base64 with no
  * `data:` prefix, at most 4 MiB decoded each and 8 MiB in total.
  */
 function validateImages(images: SnapImage[]): void {

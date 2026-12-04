@@ -34,7 +34,7 @@ function fakeFetch(responder: (call: CapturedCall) => Response | Promise<Respons
 }
 
 const sampleAnswers = {
-  model: "subq-snap-1.2",
+  model: "subq-snap-1.3",
   answers: {
     escalate: { type: "noul", noul: 0.92 },
     queue: {
@@ -94,7 +94,7 @@ describe("SnapClient.decide", () => {
     expect(call?.headers.Authorization).toBe("Bearer test-key-123");
     expect(call?.headers["Content-Type"]).toBe("application/json");
     expect(call?.body).toEqual({
-      model: "subq-snap-1.2",
+      model: "subq-snap-1.3",
       state: "Patient with asthma reports a sore throat and fever since yesterday.",
       questions: {
         escalate: {
@@ -138,7 +138,7 @@ describe("SnapClient.decide", () => {
     const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
 
     await client.decide({
-      model: "subq-snap-1.2",
+      model: "subq-snap-1.3",
       state: { ticket_id: 42, channel: "email" },
       questions: {
         spam: { type: "noul", instructions: "Is this spam?" },
@@ -146,7 +146,7 @@ describe("SnapClient.decide", () => {
     });
 
     expect(calls[0]?.body).toEqual({
-      model: "subq-snap-1.2",
+      model: "subq-snap-1.3",
       state: { ticket_id: 42, channel: "email" },
       questions: { spam: { type: "noul", instructions: "Is this spam?" } },
     });
@@ -188,14 +188,29 @@ describe("SnapClient image validation", () => {
     q: { type: "noul", instructions: "Is it true?" } as const,
   };
 
-  it("rejects more than 4 images before calling fetch", async () => {
+  it("accepts 16 images and sends them in the body", async () => {
+    const { impl, calls } = fakeFetch(() => jsonResponse(200, sampleAnswers));
+    const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
+    const image = { mediaType: "image/png" as const, base64: "aGVsbG8=" };
+
+    await client.decide({
+      state: "s",
+      questions: question,
+      images: Array(16).fill(image),
+    });
+
+    expect(calls).toHaveLength(1);
+    expect((calls[0]?.body as { images?: unknown[] }).images).toHaveLength(16);
+  });
+
+  it("rejects more than 16 images before calling fetch", async () => {
     const { impl, calls } = fakeFetch(() => jsonResponse(200, sampleAnswers));
     const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
     const image = { mediaType: "image/png" as const, base64: "aGVsbG8=" };
 
     await expect(
-      client.decide({ state: "s", questions: question, images: [image, image, image, image, image] }),
-    ).rejects.toThrow(/at most 4/);
+      client.decide({ state: "s", questions: question, images: Array(17).fill(image) }),
+    ).rejects.toThrow(/at most 16/);
     expect(calls).toHaveLength(0);
   });
 
@@ -234,8 +249,8 @@ describe("SnapClient.listModels", () => {
     const payload = {
       object: "list",
       data: [
-        { id: "subq-preview", name: "SubQ Preview", object: "model", created: 0, owned_by: "subquadratic" },
-        { id: "subq-snap-1.2", name: "SubQ Snap 1.2", object: "model", created: 0, owned_by: "subquadratic" },
+        { id: "subq-savant-1.4", name: "SubQ Savant 1.4", object: "model", created: 0, owned_by: "subquadratic" },
+        { id: "subq-snap-1.3", name: "SubQ Snap 1.3", object: "model", created: 0, owned_by: "subquadratic" },
       ],
     };
     const { impl, calls } = fakeFetch(() => jsonResponse(200, payload));
@@ -252,7 +267,7 @@ describe("SnapClient.listModels", () => {
     expect(calls[0]?.method).toBe("GET");
     expect(calls[0]?.headers.Authorization).toBe("Bearer k");
     expect(result.data).toHaveLength(2);
-    expect(result.data[1]).toMatchObject({ id: "subq-snap-1.2" });
+    expect(result.data[1]).toMatchObject({ id: "subq-snap-1.3" });
   });
 });
 
@@ -359,7 +374,7 @@ describe("loadConfig", () => {
   it("applies documented defaults when nothing is set", () => {
     const config = loadConfig({});
     expect(config.baseUrl).toBe("https://api.subq.ai");
-    expect(config.model).toBe("subq-snap-1.2");
+    expect(config.model).toBe("subq-snap-1.3");
     expect(config.apiKey).toBeUndefined();
   });
 
@@ -367,10 +382,10 @@ describe("loadConfig", () => {
     const config = loadConfig({
       SUBQ_API_KEY: "  abc  ",
       SUBQ_BASE_URL: "https://staging.example.test/",
-      SUBQ_SNAP_MODEL: "subq-snap-1.2",
+      SUBQ_SNAP_MODEL: "subq-snap-1.3",
     });
     expect(config.apiKey).toBe("abc");
     expect(config.baseUrl).toBe("https://staging.example.test");
-    expect(config.model).toBe("subq-snap-1.2");
+    expect(config.model).toBe("subq-snap-1.3");
   });
 });

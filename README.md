@@ -10,29 +10,29 @@ npx -y @devbux/subq-snap-mcp
 
 ## What is Snap?
 
-Snap is SubQ's **decision model** (currently `subq-snap-1.2`). It never
+Snap is SubQ's **decision model** (currently `subq-snap-1.3`). It never
 generates prose. Instead, you give it:
 
 - a **`state`** — a situation described as text or structured JSON,
-- up to **4 images** to evaluate alongside the state, and
+- up to **16 images** to evaluate alongside the state, and
 - a set of **typed questions** about that state,
 
 and Snap returns **typed answers with probabilities**:
 
 | Question type | You define | Snap returns |
 | --- | --- | --- |
-| `choice` | 2–255 labelled options (each with an optional description) | the chosen option, a confidence value, and a probability for every option |
+| `choice` | 2–10,000 labelled options (each with an optional description) | the chosen option, a confidence value, and a probability for every option |
 | `score` | an ordered scale of 2–10 level descriptions | a probability-weighted score (it can fall between levels), the level legend, confidence, and per-level probabilities |
 | `noul` | a proposition (optionally with true/false descriptions) | a probability (0..1) that the proposition is true |
 
 Because the output is structured and probabilistic rather than free text,
 Snap is well suited to routing, triage, moderation, risk scoring,
 prioritisation, and any other "decide, don't chat" step inside an agent
-workflow. One call can ask up to 128 questions, and every question sees
+workflow. One call can ask up to 256 questions, and every question sees
 the same state and every image.
 
 Scope: this server wraps SubQ's **Decisions API** and **Models API**. The
-separate `subq-preview` chat model (Chat Completions / Responses APIs,
+separate `subq-savant-1.4` chat model (Chat Completions / Responses APIs,
 structured outputs, function calling) is not a decision model and is out
 of scope here.
 
@@ -141,7 +141,7 @@ config and replace the placeholder key.
 | --- | --- | --- |
 | `SUBQ_API_KEY` | _(unset)_ | Bearer API key for the SubQ API. Required for tool calls; the server still starts without it. |
 | `SUBQ_BASE_URL` | `https://api.subq.ai` | Base URL of the SubQ API. |
-| `SUBQ_SNAP_MODEL` | `subq-snap-1.2` | Snap model id to request. Can be overridden per call with the tools' optional `model` argument. Use `snap_list_models` to see what your key can access. |
+| `SUBQ_SNAP_MODEL` | `subq-snap-1.3` | Snap model id to request. Can be overridden per call with the tools' optional `model` argument. Use `snap_list_models` to see what your key can access. |
 
 ## Tools
 
@@ -152,8 +152,8 @@ the HTTP status and the API's own error detail — never your API key.
 
 | Tool | Inputs | Output |
 | --- | --- | --- |
-| `snap_decide` | `state` (string \| JSON object \| JSON array), `questions` (map of name → typed question, 1–128), optional `images`, `model` | All answers in one call: `{ model, answers, usage }` |
-| `snap_choice` | `state`, `instructions`, `options` (object: label → description or `null`, 2–255), optional `images`, `model` | One Choice answer under the name `answer` |
+| `snap_decide` | `state` (string \| JSON object \| JSON array), `questions` (map of name → typed question, 1–256), optional `images`, `model` | All answers in one call: `{ model, answers, usage }` |
+| `snap_choice` | `state`, `instructions`, `options` (object: label → description or `null`, 2–10,000), optional `images`, `model` | One Choice answer under the name `answer` |
 | `snap_score` | `state`, `instructions`, `levels` (array of level descriptions, 2–10, ordered low → high), optional `images`, `model` | One Score answer under the name `answer` |
 | `snap_noul` | `state`, `instructions`, optional `criteria` (`{ "true": ..., "false": ... }` descriptions), optional `images`, `model` | One Noul answer (probability 0..1) under the name `answer` |
 | `snap_list_models` | _(none)_ | `{ object: "list", data: [{ id, name, object, created, owned_by }] }` |
@@ -210,7 +210,7 @@ every image, alongside the state.
 
 Limits from the SubQ docs:
 
-- At most **4 images** per request; each at most **4 MiB** decoded, and
+- At most **16 images** per request; each at most **4 MiB** decoded, and
   **8 MiB** decoded in total. The request body can be up to 13 MiB.
 - The image bytes must match the declared `mediaType`, or the API fails
   the request with `422`. This server checks the count, the base64 shape,
@@ -220,7 +220,7 @@ Limits from the SubQ docs:
   set by resolution rather than file size. Downscale anything above
   about 1.6 megapixels to cut the cost. Image tokens are counted toward
   the model's **384K-token** context window together with the request text.
-- Video is not supported; sample up to 4 frames and send them as images.
+- Video is not supported; sample up to 16 frames and send them as images.
 - Note: SubQ stores decisions together with their images, under SubQ's
   data-retention policy.
 
@@ -268,7 +268,7 @@ its wear:
 
 ```json
 {
-  "model": "subq-snap-1.2",
+  "model": "subq-snap-1.3",
   "answers": {
     "shows_keyboard": { "type": "noul", "noul": 0.98 },
     "layout": {
@@ -290,7 +290,7 @@ its wear:
 ```
 
 Pricing note: you pay only for input tokens (`output_tokens` is always 0);
-Snap is $0.04 per million input tokens at the time of writing.
+Snap text input is $0.04 per million input tokens and image input is $0.08 per million input tokens at the time of writing.
 
 ## Development
 
