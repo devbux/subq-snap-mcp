@@ -106,10 +106,10 @@ const questionSchema = z
         return;
       }
       const count = Object.keys(criteria).length;
-      if (count < 2 || count > 10000) {
+      if (count < 2 || count > 2500) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `choice questions require 2-10000 options, got ${count}`,
+          message: `choice questions require 2-2500 options, got ${count}`,
           path: ["criteria"],
         });
       }
@@ -220,7 +220,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
 
   const server = new McpServer({
     name: "subq-snap-mcp",
-    version: "0.3.0",
+    version: "0.4.0",
   });
 
   server.registerTool(
@@ -262,7 +262,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
                "question; 1-256 questions. Each question has a type " +
               "(choice | score | noul), instructions, and criteria: " +
               "choice = object of option label -> description (string, " +
-               "structured object/array, or null; 2-10000 options); " +
+               "structured object/array, or null; 2-2500 options); " +
               "score = array of 2-10 ordered level descriptions; " +
               "noul = optional object of true/false descriptions. " +
               "Instructions may be text or structured JSON.",
@@ -296,7 +296,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
       title: "Snap: choice question",
       description:
         "Ask SubQ's Snap decision model a single Choice question: pick " +
-        "one of 2-10000 labelled options for a state. Returns the chosen " +
+        "one of 2-2500 labelled options for a state. Returns the chosen " +
         "option, a confidence value, and a probability for every option, " +
         'under the question name "answer".',
       inputSchema: {
@@ -311,12 +311,12 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
           .refine(
             (options) => {
               const count = Object.keys(options).length;
-              return count >= 2 && count <= 10000;
+              return count >= 2 && count <= 2500;
             },
-            { message: "choice questions require 2-10000 options" },
+            { message: "choice questions require 2-2500 options" },
           )
           .describe(
-            "Object mapping each option label to a description (string, structured object/array, or null; 2-10000 options).",
+            "Object mapping each option label to a description (string, structured object/array, or null; 2-2500 options).",
           ),
         images: imagesSchema.optional(),
         model: modelSchema,

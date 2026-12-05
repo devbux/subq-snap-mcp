@@ -21,7 +21,7 @@ and Snap returns **typed answers with probabilities**:
 
 | Question type | You define | Snap returns |
 | --- | --- | --- |
-| `choice` | 2–10,000 labelled options (each with an optional description) | the chosen option, a confidence value, and a probability for every option |
+| `choice` | 2–2,500 labelled options (each with an optional description) | the chosen option, a confidence value, and a probability for every option |
 | `score` | an ordered scale of 2–10 level descriptions | a probability-weighted score (it can fall between levels), the level legend, confidence, and per-level probabilities |
 | `noul` | a proposition (optionally with true/false descriptions) | a probability (0..1) that the proposition is true |
 
@@ -153,7 +153,7 @@ the HTTP status and the API's own error detail — never your API key.
 | Tool | Inputs | Output |
 | --- | --- | --- |
 | `snap_decide` | `state` (string \| JSON object \| JSON array), `questions` (map of name → typed question, 1–256), optional `images`, `model` | All answers in one call: `{ model, answers, usage }` |
-| `snap_choice` | `state`, `instructions`, `options` (object: label → description or `null`, 2–10,000), optional `images`, `model` | One Choice answer under the name `answer` |
+| `snap_choice` | `state`, `instructions`, `options` (object: label → description or `null`, 2–2,500), optional `images`, `model` | One Choice answer under the name `answer` |
 | `snap_score` | `state`, `instructions`, `levels` (array of level descriptions, 2–10, ordered low → high), optional `images`, `model` | One Score answer under the name `answer` |
 | `snap_noul` | `state`, `instructions`, optional `criteria` (`{ "true": ..., "false": ... }` descriptions), optional `images`, `model` | One Noul answer (probability 0..1) under the name `answer` |
 | `snap_list_models` | _(none)_ | `{ object: "list", data: [{ id, name, object, created, owned_by }] }` |

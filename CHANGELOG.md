@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-05
+
+- Choice-question limit corrected to **2–2,500 options**. SubQ revised
+  the Snap 1.3 limit a day after launch: the Decisions API docs and
+  release notes now state 2,500 options per choice question, not the
+  10,000 documented on 2026-12-04 (and recorded in the 0.3.0 entry
+  below). The server's local validation, tool descriptions, and README
+  now enforce and document 2–2,500, so requests with more than 2,500
+  options fail fast locally instead of being rejected by the API with
+  422. Nothing else changes: 16 images, 256 questions, 384K context,
+  pricing, and the Snap 1.3 default are unchanged.
+- The MCP server now reports version 0.4.0.
+
 ## [0.3.0] - 2026-12-04
 
 - Default Snap model is now `subq-snap-1.3`. SubQ released Snap 1.3 on
