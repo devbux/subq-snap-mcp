@@ -242,6 +242,42 @@ describe("SnapClient image validation", () => {
     ).rejects.toThrow(/4 MiB/);
     expect(calls).toHaveLength(0);
   });
+
+  it("accepts images totalling more than 8 MiB and up to 23 MiB", async () => {
+    const { impl, calls } = fakeFetch(() => jsonResponse(200, sampleAnswers));
+    const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
+    const image = {
+      mediaType: "image/png" as const,
+      base64: Buffer.alloc(4 * 1024 * 1024).toString("base64"),
+    };
+
+    await client.decide({
+      state: "s",
+      questions: question,
+      images: Array(3).fill(image),
+    });
+
+    expect(calls).toHaveLength(1);
+    expect((calls[0]?.body as { images?: unknown[] }).images).toHaveLength(3);
+  });
+
+  it("rejects images totalling over 23 MiB before calling fetch", async () => {
+    const { impl, calls } = fakeFetch(() => jsonResponse(200, sampleAnswers));
+    const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
+    const image = {
+      mediaType: "image/png" as const,
+      base64: Buffer.alloc(4 * 1024 * 1024).toString("base64"),
+    };
+
+    await expect(
+      client.decide({
+        state: "s",
+        questions: question,
+        images: Array(6).fill(image),
+      }),
+    ).rejects.toThrow(/23 MiB/);
+    expect(calls).toHaveLength(0);
+  });
 });
 
 describe("SnapClient.listModels", () => {
@@ -332,6 +368,21 @@ describe("SnapClient error mapping", () => {
     expect(err).toBeInstanceOf(SnapError);
     expect((err as SnapError).status).toBe(429);
     expect((err as SnapError).message).toMatch(/rate limit/i);
+  });
+
+  it("maps 413 to a request-too-large error", async () => {
+    const { impl } = fakeFetch(() =>
+      jsonResponse(413, {
+        detail: { error_type: "request_too_large", message: "request body over 32 MiB" },
+      }),
+    );
+    const client = new SnapClient({ apiKey: "k", fetchImpl: impl });
+
+    const err = await client.listModels().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SnapError);
+    expect((err as SnapError).status).toBe(413);
+    expect((err as SnapError).message).toMatch(/32 MiB/);
+    expect((err as SnapError).message).toContain("request_too_large");
   });
 
   it("maps 503 to a temporarily-unavailable error", async () => {

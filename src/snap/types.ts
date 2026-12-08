@@ -66,7 +66,7 @@ export type SnapQuestion = ChoiceQuestion | ScoreQuestion | NoulQuestion;
 /**
  * One image sent alongside the state. Every question in the request sees
  * every image. PNG, JPEG, or WebP; at most 16 images per request, 4 MiB
- * decoded per image and 8 MiB decoded in total.
+ * decoded per image and 23 MiB decoded in total.
  */
 export interface SnapImage {
   mediaType: "image/png" | "image/jpeg" | "image/webp";

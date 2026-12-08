@@ -41,7 +41,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 /** The Decisions API's documented image limits. */
 const MAX_IMAGES = 16;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MiB decoded, per image
-const MAX_TOTAL_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MiB decoded, in total
+const MAX_TOTAL_IMAGE_BYTES = 23 * 1024 * 1024; // 23 MiB decoded, in total
 
 /**
  * Stack-safe base64 shape check: standard alphabet, `=` padding only at
@@ -217,7 +217,7 @@ export class SnapClient {
 /**
  * The API rejects invalid images with 422. Fail fast with a clearer
  * message instead: at most 16 images, plain single-line base64 with no
- * `data:` prefix, at most 4 MiB decoded each and 8 MiB in total.
+ * `data:` prefix, at most 4 MiB decoded each and 23 MiB in total.
  */
 function validateImages(images: SnapImage[]): void {
   if (images.length > MAX_IMAGES) {
@@ -242,7 +242,7 @@ function validateImages(images: SnapImage[]): void {
   });
   if (total > MAX_TOTAL_IMAGE_BYTES) {
     throw new SnapError(
-      `Images total ${total} bytes decoded, over the 8 MiB limit.`,
+      `Images total ${total} bytes decoded, over the 23 MiB limit.`,
     );
   }
 }
@@ -281,6 +281,9 @@ function httpErrorMessage(status: number, body: unknown): string {
       break;
     case 403:
       hint = "this API key cannot use the requested model";
+      break;
+    case 413:
+      hint = "the request body was over the 32 MiB limit";
       break;
     case 422:
       hint = "the request was invalid";

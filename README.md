@@ -211,7 +211,7 @@ every image, alongside the state.
 Limits from the SubQ docs:
 
 - At most **16 images** per request; each at most **4 MiB** decoded, and
-  **8 MiB** decoded in total. The request body can be up to 13 MiB.
+  **23 MiB** decoded in total. The request body can be up to 32 MiB.
 - The image bytes must match the declared `mediaType`, or the API fails
   the request with `422`. This server checks the count, the base64 shape,
   and the decoded sizes before sending, so those mistakes come back as

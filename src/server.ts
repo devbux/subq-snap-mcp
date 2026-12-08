@@ -64,7 +64,7 @@ const imagesSchema = z
   .max(16, "at most 16 images per request")
   .describe(
     "Up to 16 images for this request. PNG, JPEG, or WebP, base64-encoded " +
-      "with no data: prefix; at most 4 MiB decoded each, 8 MiB in total. " +
+      "with no data: prefix; at most 4 MiB decoded each, 23 MiB in total. " +
       "Every question in the request sees every image.",
   );
 
@@ -220,7 +220,7 @@ export function createServer(opts?: { config?: SubqConfig }): McpServer {
 
   const server = new McpServer({
     name: "subq-snap-mcp",
-    version: "0.4.0",
+    version: "0.5.0",
   });
 
   server.registerTool(

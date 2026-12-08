@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-08
+
+- Raised the image limits to match the Decisions API docs as updated by
+  SubQ on 2026-12-07: images may now total **23 MiB** decoded per request
+  (was 8 MiB) and the request body may be up to **32 MiB** (was 13 MiB).
+  The server's local validation, tool descriptions, and README now
+  enforce and document 23 MiB / 32 MiB, so requests totalling 9–23 MiB of
+  images — valid at the API since the change — no longer fail fast
+  locally. Per-image limit (4 MiB) and image count (16) are unchanged.
+- The new `413` `request_too_large` error (request body over 32 MiB) is
+  now mapped to a clear message, with the API's `error_type` and detail
+  surfaced as for the other statuses.
+- The MCP server now reports version 0.5.0.
+
 ## [0.4.0] - 2026-12-05
 
 - Choice-question limit corrected to **2–2,500 options**. SubQ revised
